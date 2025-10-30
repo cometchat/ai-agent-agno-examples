@@ -1,0 +1,26 @@
+# Python venvs
+.venv/
+env/
+venv/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# IDE/editor folders
+.idea/
+.vscode/
+.DS_Store
+
+# Local data (knowledge base / embeddings)
+knowledge_agent/data/
+
+product_hunt_agent/.env
+knowledge_agent/.env
