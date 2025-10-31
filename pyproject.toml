@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agno-agent-examples"
 version = "0.1.0"
-description = "Agno-based replicas of the Vercel knowledge and Product Hunt agents"
+description = "Agno-based knowledge and Product Hunt agents"
 requires-python = ">=3.10"
 dependencies = [
     "agno>=2.2.3",
@@ -32,4 +32,3 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["knowledge_agent", "product_hunt_agent"]
-

@@ -1,6 +1,6 @@
 # Agno Agent Examples
 
-Replicas of the Vercel knowledge-base and Product Hunt agents, implemented with [Agno](https://docs.agno.com/) and FastAPI.
+Reference knowledge-base and Product Hunt agents, implemented with [Agno](https://docs.agno.com/) and FastAPI.
 
 - `knowledge_agent` – documentation ingestion, search, and chat with RAG.
 - `product_hunt_agent` – Product Hunt launch assistant with Algolia search, GraphQL lookups, and celebration tooling.
@@ -113,5 +113,5 @@ If `PRODUCTHUNT_API_TOKEN` is not supplied, the agent gracefully falls back to e
 
 - The knowledge agent persists markdown artefacts to `knowledge_agent/data/knowledge/<namespace>` and vector embeddings to `knowledge_agent/data/chroma/<namespace>`.
 - Both services reuse the shared `OPENAI_API_KEY`. Override individual model choices with `KNOWLEDGE_OPENAI_MODEL` or `PRODUCT_OPENAI_MODEL`.
-- SSE responses follow the same JSON structure as the Vercel examples, making the CometChat adapter drop-in compatible.
+- SSE responses follow the same JSON structure as these examples, keeping the CometChat adapter drop-in compatible.
 - To run both services simultaneously, start them on different ports (e.g. 8000 and 8001) within the same virtual environment.
