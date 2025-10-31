@@ -136,6 +136,7 @@ def create_app() -> FastAPI:
 
         async def event_generator():
             sent_done = False
+            sent_text = False
             sent_text_done = False
             try:
                 stream = agent.arun(
@@ -146,12 +147,14 @@ def create_app() -> FastAPI:
                 )
 
                 if isinstance(stream, RunOutput):
-                    events = _map_run_output(stream)
+                    events = _map_run_output(stream, include_text=not sent_text)
                     for payload in events:
                         payload.update({"thread_id": thread_id, "run_id": run_id})
                         event_type = payload.get("type")
                         if event_type == "done":
                             sent_done = True
+                        if event_type == "text_delta":
+                            sent_text = True
                         if event_type == "text_done":
                             sent_text_done = True
                         yield (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
@@ -162,7 +165,7 @@ def create_app() -> FastAPI:
 
                     async for event in async_iter:
                         if isinstance(event, RunOutput):
-                            mapped = _map_run_output(event)
+                            mapped = _map_run_output(event, include_text=not sent_text)
                         else:
                             mapped = _map_run_event(event)
 
@@ -171,11 +174,13 @@ def create_app() -> FastAPI:
                             event_type = payload.get("type")
                             if event_type == "done":
                                 sent_done = True
+                            if event_type == "text_delta":
+                                sent_text = True
                             if event_type == "text_done":
                                 sent_text_done = True
                             yield (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
 
-                if not sent_text_done:
+                if sent_text and not sent_text_done:
                     text_done_payload = {"type": "text_done", "thread_id": thread_id, "run_id": run_id}
                     yield (json.dumps(text_done_payload, ensure_ascii=False) + "\n").encode("utf-8")
                 if not sent_done:
@@ -279,12 +284,13 @@ def _map_run_event(event: Any) -> List[Dict[str, Any]]:
     return payloads
 
 
-def _map_run_output(run_output: RunOutput) -> List[Dict[str, Any]]:
+def _map_run_output(run_output: RunOutput, *, include_text: bool) -> List[Dict[str, Any]]:
     payloads: List[Dict[str, Any]] = []
-    text = _extract_text(getattr(run_output, "content", None))
-    if text:
-        payloads.append({"type": "text_delta", "content": text})
-        payloads.append({"type": "text_done"})
+    if include_text:
+        text = _extract_text(getattr(run_output, "content", None))
+        if text:
+            payloads.append({"type": "text_delta", "content": text})
+            payloads.append({"type": "text_done"})
     payloads.append({"type": "done"})
     return payloads
 
