@@ -193,7 +193,7 @@ class KnowledgeManager:
             knowledge=ctx.knowledge,
             search_knowledge=True,
             add_knowledge_to_context=True,
-            system_prompt=self._build_system_prompt(normalised),
+            system_message=self._build_system_prompt(normalised),
         )
         return agent
 
@@ -284,4 +284,3 @@ class KnowledgeManager:
 
 
 __all__ = ["KnowledgeManager"]
-

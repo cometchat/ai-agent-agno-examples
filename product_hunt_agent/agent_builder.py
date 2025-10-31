@@ -44,7 +44,7 @@ def create_product_hunt_agent(settings: ProductHuntSettings) -> Agent:
     agent = Agent(
         name="ProductHuntAgent",
         model=model,
-        system_prompt=build_system_prompt(settings),
+        system_message=build_system_prompt(settings),
     )
 
     async def tool_get_top_products(limit: int = 3) -> Dict[str, Any]:
@@ -140,4 +140,3 @@ def create_product_hunt_agent(settings: ProductHuntSettings) -> Agent:
 
 
 __all__ = ["create_product_hunt_agent"]
-
