@@ -41,6 +41,30 @@ PRODUCTHUNT_API_TOKEN=phc-...
 
 You can keep a single `.env` in the project root or split secrets per service using `knowledge_agent/.env` and `product_hunt_agent/.env`. The apps load their local `.env` first, then fall back to the project root.
 
+## CometChat Integration Quickstart
+
+Both agents expose a `/stream` route that implements CometChat’s Bring Your Own Agent (BYOA) / AG‑UI protocol. To wire an agent to CometChat:
+
+1. Deploy the service (or run locally via `uvicorn … --host 0.0.0.0 --port <port>`).
+2. In the CometChat dashboard, set the Deployment URL to `https://<your-host>/<agent>/<stream>` (e.g. `https://example.com/product-hunt/stream`).
+3. Ensure outgoing requests contain:
+   ```json
+   {
+     "thread_id": "unique-thread-id",
+     "run_id": "unique-run-id",
+     "messages": [{ "role": "user", "content": "Hi!" }],
+     "tools": {},            // optional; dict or list accepted
+     "resourceId": "...",    // optional – passed through untouched
+     "cometchatContext": { "sender": { "uid": "..." } } // optional context
+   }
+   ```
+4. The response stream is newline-delimited JSON, one event per line, using the following `type` values:
+   - `tool_call_start`, `tool_call_args`, `tool_call_end`, `tool_result`
+   - `text_delta` (zero or more chunks)
+   - `text_done` (emitted once if any text was streamed)
+   - `done` (emitted exactly once at completion)
+   - `error` (on failure)
+
 ## Knowledge Agent
 
 ```bash
