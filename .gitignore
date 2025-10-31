@@ -2,6 +2,8 @@
 .venv/
 env/
 venv/
+*/.venv/
+**/.venv/
 
 # Python caches
 __pycache__/

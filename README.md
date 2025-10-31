@@ -39,6 +39,8 @@ PRODUCTHUNT_API_TOKEN=phc-...
 # PRODUCTHUNT_DEFAULT_TIMEZONE=America/New_York
 ```
 
+You can keep a single `.env` in the project root or split secrets per service using `knowledge_agent/.env` and `product_hunt_agent/.env`. The apps load their local `.env` first, then fall back to the project root.
+
 ## Knowledge Agent
 
 ```bash
@@ -50,7 +52,7 @@ Key endpoints:
 - `POST /api/tools/ingest` – Ingest text, URLs, or uploads (JSON or multipart).
 - `POST /api/tools/searchDocs` – Retrieve relevant documents from the namespace.
 - `POST /api/agents/knowledge/generate` – Non-streaming response grounded in retrieved docs.
-- `POST /agent` – Server-sent-event stream compatible with CometChat adapters.
+- `POST /stream` – Streams newline-delimited JSON events compatible with the CometChat Agentic interface.
 
 Example ingestion:
 
@@ -66,18 +68,20 @@ curl -X POST http://localhost:8000/api/tools/ingest \
       }'
 ```
 
-Streaming example:
+Streaming example (newline-delimited JSON events):
 
 ```bash
-curl -N http://localhost:8000/agent \
+curl -N http://localhost:8000/stream \
   -H "Content-Type: application/json" \
   -d '{
-        "threadId": "thread_1",
+        "thread_id": "thread_1",
+        "run_id": "run_001",
         "messages": [
           { "role": "user", "content": "Summarise the agent lifecycle." }
         ]
       }'
 ```
+`thread_id` and `run_id` are echoed back in every streamed event. Include an optional `namespace` field (or `tool_params.namespace`) to target specific knowledge stores.
 
 ## Product Hunt Agent
 
@@ -92,20 +96,22 @@ Key endpoints:
 - `GET /api/top-range` – Natural language timeframe filters (today, last-week, YYYY-MM-DD, etc.).
 - `GET /api/search` – Algolia-backed keyword search.
 - `POST /api/chat` – Non-streaming chat using the tool-enabled agent.
-- `POST /agent` – SSE stream exposing tool calls, outputs, and final content.
+- `POST /stream` – Streams AG-UI/CometChat compatible events (`text_delta`, `tool_*`, `done`).
 
-Streaming example:
+Streaming example (newline-delimited JSON events):
 
 ```bash
-curl -N http://localhost:8001/agent \
+curl -N http://localhost:8001/stream \
   -H "Content-Type: application/json" \
   -d '{
-        "threadId": "launch-room",
+        "thread_id": "launch-room",
+        "run_id": "run-457",
         "messages": [
           { "role": "user", "content": "What were the top launches last week?" }
         ]
       }'
 ```
+Each streamed JSON line contains `thread_id`, `run_id`, and a `type` value such as `text_delta`, `tool_call_start`, `tool_result`, `text_done`, or `done`.
 
 If `PRODUCTHUNT_API_TOKEN` is not supplied, the agent gracefully falls back to empty datasets while still allowing reasoning and the confetti tool.
 
@@ -113,5 +119,5 @@ If `PRODUCTHUNT_API_TOKEN` is not supplied, the agent gracefully falls back to e
 
 - The knowledge agent persists markdown artefacts to `knowledge_agent/data/knowledge/<namespace>` and vector embeddings to `knowledge_agent/data/chroma/<namespace>`.
 - Both services reuse the shared `OPENAI_API_KEY`. Override individual model choices with `KNOWLEDGE_OPENAI_MODEL` or `PRODUCT_OPENAI_MODEL`.
-- SSE responses follow the same JSON structure as these examples, keeping the CometChat adapter drop-in compatible.
+- Streaming responses are newline-delimited JSON events using `text_delta`, `tool_call_*`, `tool_result`, `text_done`, and `done`, matching the CometChat Agentic Interface expectations.
 - To run both services simultaneously, start them on different ports (e.g. 8000 and 8001) within the same virtual environment.

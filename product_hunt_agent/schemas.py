@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional, Union
+from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class MessagePayload(BaseModel):
@@ -17,9 +17,19 @@ class MessagePayload(BaseModel):
         return value
 
 
-class AgentInvokeRequest(BaseModel):
+class AgentStreamRequest(BaseModel):
+    thread_id: str = Field(
+        validation_alias=AliasChoices("thread_id", "threadId"),
+        serialization_alias="thread_id",
+    )
+    run_id: str = Field(
+        validation_alias=AliasChoices("run_id", "runId"),
+        serialization_alias="run_id",
+    )
     messages: List[MessagePayload]
-    thread_id: Optional[str] = Field(default=None, alias="threadId")
+    tools: Optional[List[Dict[str, Any]]] = None
+
+    model_config = ConfigDict(populate_by_name=True)
 
 
 class ChatRequest(BaseModel):
@@ -44,10 +54,9 @@ class TimeframeQuery(BaseModel):
 
 
 __all__ = [
-    "AgentInvokeRequest",
+    "AgentStreamRequest",
     "ChatRequest",
     "MessagePayload",
     "SearchQuery",
     "TimeframeQuery",
 ]
-

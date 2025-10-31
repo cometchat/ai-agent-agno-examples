@@ -2,11 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional, Union
 
-from pydantic import BaseModel, Field, field_validator
-
-
-class ToolParams(BaseModel):
-    namespace: Optional[str] = Field(default=None, description="Override the default knowledge namespace.")
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class MessagePayload(BaseModel):
@@ -47,17 +43,31 @@ class GenerateRequest(BaseModel):
     messages: List[MessagePayload]
 
 
-class AgentInvokeRequest(BaseModel):
+class AgentStreamRequest(BaseModel):
+    thread_id: str = Field(
+        validation_alias=AliasChoices("thread_id", "threadId"),
+        serialization_alias="thread_id",
+    )
+    run_id: str = Field(
+        validation_alias=AliasChoices("run_id", "runId"),
+        serialization_alias="run_id",
+    )
     messages: List[MessagePayload]
-    thread_id: Optional[str] = Field(default=None, alias="threadId")
-    tool_params: Optional[ToolParams] = Field(default=None, alias="toolParams")
+    namespace: Optional[str] = None
+    tools: Optional[List[Dict[str, Any]]] = None
+    tool_params: Optional[Dict[str, Any]] = Field(
+        default=None,
+        validation_alias=AliasChoices("tool_params", "toolParams"),
+        serialization_alias="tool_params",
+    )
+
+    model_config = ConfigDict(populate_by_name=True)
 
 
 __all__ = [
-    "AgentInvokeRequest",
+    "AgentStreamRequest",
     "GenerateRequest",
     "IngestRequest",
     "MessagePayload",
     "SearchRequest",
-    "ToolParams",
 ]
