@@ -152,10 +152,14 @@ def create_app() -> FastAPI:
                         payload.update({"thread_id": thread_id, "run_id": run_id})
                         event_type = payload.get("type")
                         if event_type == "done":
+                            if sent_done:
+                                continue
                             sent_done = True
                         if event_type == "text_delta":
                             sent_text = True
                         if event_type == "text_done":
+                            if sent_text_done:
+                                continue
                             sent_text_done = True
                         yield (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
                 else:
@@ -173,19 +177,25 @@ def create_app() -> FastAPI:
                             payload.update({"thread_id": thread_id, "run_id": run_id})
                             event_type = payload.get("type")
                             if event_type == "done":
+                                if sent_done:
+                                    continue
                                 sent_done = True
                             if event_type == "text_delta":
                                 sent_text = True
                             if event_type == "text_done":
+                                if sent_text_done:
+                                    continue
                                 sent_text_done = True
                             yield (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
 
                 if sent_text and not sent_text_done:
                     text_done_payload = {"type": "text_done", "thread_id": thread_id, "run_id": run_id}
                     yield (json.dumps(text_done_payload, ensure_ascii=False) + "\n").encode("utf-8")
+                    sent_text_done = True
                 if not sent_done:
                     final_event = {"type": "done", "thread_id": thread_id, "run_id": run_id}
                     yield (json.dumps(final_event, ensure_ascii=False) + "\n").encode("utf-8")
+                    sent_done = True
             except Exception as exc:
                 error_payload = {
                     "type": "error",
