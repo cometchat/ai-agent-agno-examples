@@ -63,6 +63,17 @@ class AgentStreamRequest(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
+    @field_validator("tools", mode="before")
+    @classmethod
+    def normalise_tools(cls, value: Any) -> Optional[List[Dict[str, Any]]]:
+        if value in (None, [], {}):
+            return []
+        if isinstance(value, list):
+            return value
+        if isinstance(value, dict):
+            return [value]
+        raise TypeError("tools must be a list or object")
+
 
 __all__ = [
     "AgentStreamRequest",
